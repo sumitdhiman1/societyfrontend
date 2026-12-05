@@ -128,6 +128,7 @@ export default function Footer() {
               <Link href="/company" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Company</Link>
               <Link href="/careers" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Careers</Link>
               <Link href="/blog" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Blog</Link>
+              <Link href="/portfolio" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Portfolio</Link>
               <Link href="/faq" className="text-sm font-medium hover:text-[#5356ff] transition-colors">FAQ</Link>
               <Link href="/help-support/contact-us" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Contact Us</Link>
               <Link href="/help-support" className="text-sm font-medium hover:text-[#5356ff] transition-colors">Help & Support</Link>

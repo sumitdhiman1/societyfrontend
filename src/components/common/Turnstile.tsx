@@ -202,7 +202,7 @@ export const Turnstile = forwardRef<TurnstileRef, TurnstileProps>(
           },
           "error-callback": (err: any) => {
             latestTokenRef.current = null;
-            console.error("Turnstile error:", err);
+            console.warn("Turnstile error:", err);
             if (onErrorRef.current) onErrorRef.current(err);
           },
         };

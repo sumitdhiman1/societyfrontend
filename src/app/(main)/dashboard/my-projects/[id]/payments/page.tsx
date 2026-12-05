@@ -82,9 +82,12 @@ export default function ProjectPaymentsPage() {
     if (!silent) setIsLoading(true);
     try {
       const res = await paymentService.getTransactionsByProject(projectId);
-      if (res?.data) {
-        setPayments(res.data);
-      }
+      const rows = Array.isArray(res?.data)
+        ? res.data
+        : (Array.isArray(res?.data?.data)
+          ? res.data.data
+          : (Array.isArray(res) ? res : []));
+      setPayments(rows);
     } catch (error) {
       console.error("Failed to fetch project payments:", error);
     } finally {
@@ -436,6 +439,12 @@ export default function ProjectPaymentsPage() {
   // Combine deliverable items
   const deliverableItems = allAddonItems.length > 0 ? [...regularItems, ...allAddonItems] : regularItems;
 
+  const totalSubtotal = baseSubtotal + addonsTotal;
+  const effectiveVatAmount = vatRate > 0 && totalSubtotal > 0
+    ? Math.round((totalSubtotal * (vatRate / 100)) * 100) / 100
+    : Number(activeProject.vatAmount ?? linkedQuote.vatAmount ?? 0);
+  const totalProjectCost = totalSubtotal + effectiveVatAmount;
+
   const projectNativeCurrency = (
     activeProject.currency ||
     linkedQuote.currency ||
@@ -462,18 +471,25 @@ export default function ProjectPaymentsPage() {
       return dateB - dateA; // Most recent first
     });
 
-  const hasAutoRenewalOrRenewal = succeededPayments.some(
-    (p: any) =>
-      p?.metadata?.autoRenewal === true ||
-      p?.metadata?.autoRenewal === "true" ||
-      p?.metadata?.isRenewal === true ||
-      p?.metadata?.isRenewal === "true" ||
-      p?.autoRenewal === true ||
-      p?.isRenewal === true
+  const hasAutoRenewalOrRenewal = Boolean(
+    activeProject?.autoRenewal ||
+    activeProject?.metadata?.autoRenewal ||
+    activeProject?.metadata?.isRenewal ||
+    Boolean(activeProject?.nextRenewalDate) ||
+    (Number(activeProject?.amountPaid || 0) > Number(baseSubtotal || 0) && Number(baseSubtotal || 0) > 0) ||
+    succeededPayments.some(
+      (p: any) =>
+        p?.metadata?.autoRenewal === true ||
+        p?.metadata?.autoRenewal === "true" ||
+        p?.metadata?.isRenewal === true ||
+        p?.metadata?.isRenewal === "true" ||
+        p?.autoRenewal === true ||
+        p?.isRenewal === true
+    )
   );
 
-  // For monthly projects where auto-renewal or multiple monthly charges occur, show only the latest transaction amount
-  const shouldShowLatestOnly = isMonthlyProject && (hasAutoRenewalOrRenewal || succeededPayments.length > 1);
+  // For monthly projects, always show only the latest transaction amount (or current cycle monthly cost) in paid to date
+  const shouldShowLatestOnly = isMonthlyProject;
 
   const latestPayment = succeededPayments[0];
   const latestPaymentAmount = latestPayment
@@ -504,21 +520,32 @@ export default function ProjectPaymentsPage() {
     return sum + convertCurrencyAmount(pAmt, projectNativeCurrency, pCurr, pRate);
   }, 0);
 
+  const fallbackMonthlyPaid = totalProjectCost > 0
+    ? Math.min(Number(activeProject.amountPaid || totalProjectCost), totalProjectCost)
+    : Number(activeProject.price || 0);
+
   const totalPaidFromTransactions = shouldShowLatestOnly
-    ? latestPaymentAmount
+    ? (latestPaymentAmount > 0
+        ? latestPaymentAmount
+        : (isMonthlyProject && (activeProject.paymentStatus === "paid" || Number(activeProject.amountPaid || 0) >= totalProjectCost - 0.05)
+            ? totalProjectCost
+            : (allTransactionsSum > 0 ? (totalProjectCost > 0 ? Math.min(allTransactionsSum, totalProjectCost) : allTransactionsSum) : fallbackMonthlyPaid)))
     : allTransactionsSum;
 
-  const amountPaid = shouldShowLatestOnly
-    ? totalPaidFromTransactions
-    : Math.max(
-        totalPaidFromTransactions,
-        Number(activeProject.amountPaid || 0)
-      );
-  const totalSubtotal = baseSubtotal + addonsTotal;
-  const effectiveVatAmount = vatRate > 0 && totalSubtotal > 0
-    ? Math.round((totalSubtotal * (vatRate / 100)) * 100) / 100
-    : Number(activeProject.vatAmount ?? linkedQuote.vatAmount ?? 0);
-  const totalProjectCost = totalSubtotal + effectiveVatAmount;
+  const amountPaid = isMonthlyProject
+    ? (totalPaidFromTransactions > 0
+        ? (totalProjectCost > 0 && totalPaidFromTransactions > totalProjectCost && (hasAutoRenewalOrRenewal || Number(activeProject.amountPaid || 0) > totalProjectCost)
+            ? totalProjectCost
+            : totalPaidFromTransactions)
+        : ((activeProject.paymentStatus === "paid" || Number(activeProject.amountPaid || 0) >= totalProjectCost - 0.05)
+            ? totalProjectCost
+            : Math.min(Number(activeProject.amountPaid || 0), totalProjectCost)))
+    : (shouldShowLatestOnly
+        ? totalPaidFromTransactions
+        : Math.max(
+            totalPaidFromTransactions,
+            Number(activeProject.amountPaid || 0)
+          ));
 
   const calculatedPending = Math.max(0, totalProjectCost - amountPaid);
   const isActuallyPaidInFull = totalProjectCost > 0 && amountPaid >= totalProjectCost - 0.009;
@@ -927,15 +954,17 @@ export default function ProjectPaymentsPage() {
   // -------------------------------------------------------------------------
   // CASE 2: Single Full Payment (Fully Paid) -> Project Payment Summary Card
   // -------------------------------------------------------------------------
-  const totalPaidAmount = totalPaidFromTransactions > 0
-    ? totalPaidFromTransactions
-    : Number(
-        activeProject.amountPaid ??
-        totalProjectCost ??
-        activeProject.totalCost ??
-        activeProject.price ??
-        0
-      );
+  const totalPaidAmount = isMonthlyProject
+    ? (amountPaid > 0 ? amountPaid : (totalPaidFromTransactions > 0 ? totalPaidFromTransactions : totalProjectCost))
+    : (totalPaidFromTransactions > 0
+        ? totalPaidFromTransactions
+        : Number(
+            activeProject.amountPaid ??
+            totalProjectCost ??
+            activeProject.totalCost ??
+            activeProject.price ??
+            0
+          ));
 
   return (
     <div className="w-full font-sans space-y-8">

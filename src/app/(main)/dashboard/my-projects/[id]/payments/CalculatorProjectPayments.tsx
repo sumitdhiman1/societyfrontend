@@ -490,18 +490,25 @@ export default function CalculatorProjectPayments({
       return dateB - dateA; // Most recent first
     });
 
-  const hasAutoRenewalOrRenewal = succeededPayments.some(
-    (p: any) =>
-      p?.metadata?.autoRenewal === true ||
-      p?.metadata?.autoRenewal === "true" ||
-      p?.metadata?.isRenewal === true ||
-      p?.metadata?.isRenewal === "true" ||
-      p?.autoRenewal === true ||
-      p?.isRenewal === true
+  const hasAutoRenewalOrRenewal = Boolean(
+    activeProject?.autoRenewal ||
+    activeProject?.metadata?.autoRenewal ||
+    activeProject?.metadata?.isRenewal ||
+    Boolean(activeProject?.nextRenewalDate) ||
+    (Number(activeProject?.amountPaid || 0) > Number(computedTotalCost || 0) && Number(computedTotalCost || 0) > 0) ||
+    succeededPayments.some(
+      (p: any) =>
+        p?.metadata?.autoRenewal === true ||
+        p?.metadata?.autoRenewal === "true" ||
+        p?.metadata?.isRenewal === true ||
+        p?.metadata?.isRenewal === "true" ||
+        p?.autoRenewal === true ||
+        p?.isRenewal === true
+    )
   );
 
-  // For monthly projects where auto-renewal or multiple monthly charges occur, show only the latest transaction amount
-  const shouldShowLatestOnly = isMonthlyProject && (hasAutoRenewalOrRenewal || succeededPayments.length > 1);
+  // For monthly projects, always show only the latest transaction amount (or current cycle monthly cost) in paid to date
+  const shouldShowLatestOnly = isMonthlyProject;
 
   const latestPayment = succeededPayments[0];
   const latestPaymentAmount = latestPayment
@@ -532,16 +539,32 @@ export default function CalculatorProjectPayments({
     return sum + convertCurrencyAmount(pAmt, projectNativeCurrency, pCurr, pRate);
   }, 0);
 
+  const fallbackMonthlyPaid = computedTotalCost > 0
+    ? Math.min(Number(activeProject.amountPaid || computedTotalCost), computedTotalCost)
+    : Number(activeProject.price || 0);
+
   const totalPaidFromTransactions = shouldShowLatestOnly
-    ? latestPaymentAmount
+    ? (latestPaymentAmount > 0
+        ? latestPaymentAmount
+        : (isMonthlyProject && (activeProject.paymentStatus === "paid" || Number(activeProject.amountPaid || 0) >= computedTotalCost - 0.05)
+            ? computedTotalCost
+            : (allTransactionsSum > 0 ? (computedTotalCost > 0 ? Math.min(allTransactionsSum, computedTotalCost) : allTransactionsSum) : fallbackMonthlyPaid)))
     : allTransactionsSum;
 
-  const amountPaid = shouldShowLatestOnly
-    ? totalPaidFromTransactions
-    : Math.max(
-        totalPaidFromTransactions,
-        Number(activeProject.amountPaid || 0)
-      );
+  const amountPaid = isMonthlyProject
+    ? (totalPaidFromTransactions > 0
+        ? (computedTotalCost > 0 && totalPaidFromTransactions > computedTotalCost && (hasAutoRenewalOrRenewal || Number(activeProject.amountPaid || 0) > computedTotalCost)
+            ? computedTotalCost
+            : totalPaidFromTransactions)
+        : ((activeProject.paymentStatus === "paid" || Number(activeProject.amountPaid || 0) >= computedTotalCost - 0.05)
+            ? computedTotalCost
+            : Math.min(Number(activeProject.amountPaid || 0), computedTotalCost)))
+    : (shouldShowLatestOnly
+        ? totalPaidFromTransactions
+        : Math.max(
+            totalPaidFromTransactions,
+            Number(activeProject.amountPaid || 0)
+          ));
 
   const isDepositHalf =
     activeProject.paymentOption === "half" ||
@@ -929,15 +952,17 @@ export default function CalculatorProjectPayments({
   // -------------------------------------------------------------------------
   // CASE 2: Single Full Payment (Fully Paid at once) -> Display Calculator Payment Summary Card
   // -------------------------------------------------------------------------
-  const totalPaidAmount = totalPaidFromTransactions > 0
-    ? totalPaidFromTransactions
-    : Number(
-        activeProject.amountPaid ??
-        totalProjectCost ??
-        activeProject.totalCost ??
-        activeProject.price ??
-        0
-      );
+  const totalPaidAmount = isMonthlyProject
+    ? (amountPaid > 0 ? amountPaid : (totalPaidFromTransactions > 0 ? totalPaidFromTransactions : computedTotalCost))
+    : (totalPaidFromTransactions > 0
+        ? totalPaidFromTransactions
+        : Number(
+            activeProject.amountPaid ??
+            totalProjectCost ??
+            activeProject.totalCost ??
+            activeProject.price ??
+            0
+          ));
 
   return (
     <div className="w-full font-sans space-y-8">
