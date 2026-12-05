@@ -236,6 +236,7 @@ export default function SupportNewsletter({
               <input
                 type="text"
                 name="company_website_url_hp"
+                suppressHydrationWarning
                 value={hp}
                 onChange={(e) => setHp(e.target.value)}
                 tabIndex={-1}
@@ -245,6 +246,7 @@ export default function SupportNewsletter({
               />
               <input
                 type="email"
+                suppressHydrationWarning
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email Address"

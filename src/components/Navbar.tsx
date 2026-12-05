@@ -611,6 +611,7 @@ export default function Navbar({ hideMenu = false }: { hideMenu?: boolean }) {
                 }}
                 onFocus={() => setShowSuggestions(true)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                suppressHydrationWarning
                 className="flex-1 pl-4 pr-2 text-gray-700 bg-transparent outline-none placeholder-gray-400 text-sm font-medium font-sans"
               />
               <button

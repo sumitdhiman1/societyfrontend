@@ -242,6 +242,7 @@ export default function FreeAnalysis() {
                   <input
                     type="text"
                     placeholder="Your website"
+                    suppressHydrationWarning
                     className="w-[240px] h-[48px] px-4 bg-[#F4F5FA] border border-[#D9D9D9] rounded-[6px] text-[15px] text-[#363636] outline-none font-sans"
                     required
                     value={website}
@@ -250,6 +251,7 @@ export default function FreeAnalysis() {
                   <input
                     type="email"
                     placeholder="Your email address"
+                    suppressHydrationWarning
                     className="w-[240px] h-[48px] px-4 bg-[#F4F5FA] border border-[#D9D9D9] rounded-[6px] text-[15px] text-[#363636] outline-none font-sans"
                     required
                     value={email}
@@ -318,6 +320,7 @@ export default function FreeAnalysis() {
                 <input
                   type="text"
                   placeholder="Your website"
+                  suppressHydrationWarning
                   className="w-full px-5 bg-[#F4F5FA] text-[#363636] text-[15px] placeholder-[#8C8C8C] outline-none h-[50px] border border-[#D9D9D9] rounded-[5px] focus:border-[#4343F0] transition-colors font-sans"
                   required
                   value={website}
@@ -326,6 +329,7 @@ export default function FreeAnalysis() {
                 <input
                   type="email"
                   placeholder="Your email address"
+                  suppressHydrationWarning
                   className="w-full px-5 bg-[#F4F5FA] text-[#363636] text-[15px] placeholder-[#8C8C8C] outline-none h-[50px] border border-[#D9D9D9] rounded-[5px] focus:border-[#4343F0] transition-colors font-sans"
                   required
                   value={email}

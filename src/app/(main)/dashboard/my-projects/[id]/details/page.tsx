@@ -1049,19 +1049,55 @@ export default function ProjectDetailsPage() {
     }
   }
 
-  const totalPaidFromTransactions = combinedPayments
+  const succeededPayments = combinedPayments
     .filter((p: any) => ["succeeded", "paid", "completed"].includes(String(p?.status || "").toLowerCase()))
-    .reduce((sum: number, p: any) => {
-      const pCurr = (p?.currency || projectNativeCurrency || "USD").toLowerCase();
-      const pAmt = Number(p?.amountPaid || p?.amount || 0);
-      const pRate = Number(p?.exchangeRate || p?.metadata?.exchangeRate || p?.metadata?.conversionRate || conversionRate || 1.14776);
-      return sum + convertCurrencyAmount(pAmt, projectNativeCurrency, pCurr, pRate);
-    }, 0);
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a?.createdAt || a?.date || 0).getTime();
+      const dateB = new Date(b?.createdAt || b?.date || 0).getTime();
+      return dateB - dateA;
+    });
 
-  const amountPaid = Math.max(
-    totalPaidFromTransactions,
-    Number(project?.amountPaid || 0)
-  );
+  const latestPayment = succeededPayments[0];
+  const latestPaymentAmount = latestPayment
+    ? (() => {
+        const pCurr = (latestPayment?.currency || projectNativeCurrency || "USD").toLowerCase();
+        const pAmt = Number(latestPayment?.amountPaid || latestPayment?.amount || 0);
+        const pRate = Number(latestPayment?.exchangeRate || latestPayment?.metadata?.exchangeRate || latestPayment?.metadata?.conversionRate || conversionRate || 1.14776);
+        return convertCurrencyAmount(pAmt, projectNativeCurrency, pCurr, pRate);
+      })()
+    : 0;
+
+  const allTransactionsSum = succeededPayments.reduce((sum: number, p: any) => {
+    const pCurr = (p?.currency || projectNativeCurrency || "USD").toLowerCase();
+    const pAmt = Number(p?.amountPaid || p?.amount || 0);
+    const pRate = Number(p?.exchangeRate || p?.metadata?.exchangeRate || p?.metadata?.conversionRate || conversionRate || 1.14776);
+    return sum + convertCurrencyAmount(pAmt, projectNativeCurrency, pCurr, pRate);
+  }, 0);
+
+  const fallbackMonthlyPaid = totalCost > 0
+    ? Math.min(Number(project?.amountPaid || totalCost), totalCost)
+    : Number(project?.price || 0);
+
+  const totalPaidFromTransactions = isMonthlyProject
+    ? (latestPaymentAmount > 0
+        ? latestPaymentAmount
+        : (isMonthlyProject && (project?.paymentStatus === "paid" || Number(project?.amountPaid || 0) >= totalCost - 0.05)
+            ? totalCost
+            : (allTransactionsSum > 0 ? (totalCost > 0 ? Math.min(allTransactionsSum, totalCost) : allTransactionsSum) : fallbackMonthlyPaid)))
+    : allTransactionsSum;
+
+  const amountPaid = isMonthlyProject
+    ? (totalPaidFromTransactions > 0
+        ? (totalCost > 0 && totalPaidFromTransactions > totalCost
+            ? totalCost
+            : totalPaidFromTransactions)
+        : ((project?.paymentStatus === "paid" || Number(project?.amountPaid || 0) >= totalCost - 0.05)
+            ? totalCost
+            : Math.min(Number(project?.amountPaid || 0), totalCost)))
+    : Math.max(
+        totalPaidFromTransactions,
+        Number(project?.amountPaid || 0)
+      );
 
   const isDepositHalf =
     project?.paymentOption === "half" ||

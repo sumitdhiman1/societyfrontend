@@ -7,9 +7,10 @@ class BlogService {
     this.client = new HttpClient();
   }
 
-  async getBlogs(page: number = 1, limit: number = 10, category?: string) {
+  async getBlogs(page: number = 1, limit: number = 10, category?: string, type?: string) {
     const params: any = { page, limit };
     if (category) params.category = category;
+    if (type) params.type = type;
     return this.client.get("/blogs", params);
   }
 
@@ -19,6 +20,10 @@ class BlogService {
 
   async listTitles(page: number = 1, limit: number = 10) {
     return this.client.get("/blogs/list-titles", { page, limit });
+  }
+
+  async getCategories(type: string = "blog") {
+    return this.client.get("/blog-categories/active", { type });
   }
 }
 
