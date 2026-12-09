@@ -4,15 +4,61 @@ import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import UserWelcome from "@/components/dashboard/UserWelcome";
 import PromoCarousel from "@/components/dashboard/PromoCarousel";
+import OldServiceGrid from "@/components/dashboard/OldServiceGrid";
 import ProjectTabs from "@/components/dashboard/ProjectTabs";
-import ServiceGrid from "@/components/dashboard/ServiceGrid";
 import FreeAnalysis from "@/components/dashboard/FreeAnalysis";
+import HeroBanner from "@/components/dashboard/HeroBanner";
+import HowWeWork from "@/components/dashboard/HowWeWork";
+import ServiceGrid from "@/components/dashboard/ServiceGrid";
+import ResultsDelivered from "@/components/dashboard/ResultsDelivered";
+import ReviewsSection from "@/components/dashboard/ReviewsSection";
+import ProjectWorkspace from "@/components/dashboard/ProjectWorkspace";
 import SupportNewsletter from "@/components/dashboard/SupportNewsletter";
 import RequestAnalysis from "@/components/dashboard/RequestAnalysis";
 
 function DashboardContent() {
   const searchParams = useSearchParams();
-  const message = searchParams.get("message");
+  const hasQueryParam = Array.from(searchParams.keys()).length > 0;
+
+  if (hasQueryParam) {
+    return (
+      <div className="w-full flex-grow pb-8 md:pb-12">
+        {/* Dynamic Hero Banner */}
+        <HeroBanner />
+
+        {/* Dynamic How We Work */}
+        <HowWeWork />
+
+        <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px]">
+          {/* Services Grid */}
+          <div>
+            <ServiceGrid />
+          </div>
+
+          {/* Results We've Delivered */}
+          <div>
+            <ResultsDelivered />
+          </div>
+
+          {/* Google Reviews / Testimonials */}
+          <div>
+            <ReviewsSection />
+          </div>
+
+          {/* Projects Section */}
+          <div>
+            <ProjectWorkspace />
+          </div>
+        </div>
+
+        {/* Support & Newsletter Section */}
+        <SupportNewsletter gridClassName="mt-0 md:mt-12" />
+
+        {/* Request Analysis Popup */}
+        <RequestAnalysis />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full flex-grow pb-8 md:pb-12">
@@ -29,7 +75,7 @@ function DashboardContent() {
 
         {/* Services Grid */}
         <div className="mt-8 md:mt-12">
-          <ServiceGrid />
+          <OldServiceGrid />
         </div>
 
         {/* Projects Section */}
