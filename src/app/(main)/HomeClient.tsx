@@ -22,7 +22,7 @@ function DashboardContent() {
 
   if (hasQueryParam) {
     return (
-      <div className="w-full flex-grow pb-8 md:pb-12">
+      <div className="w-full flex-grow">
         {/* Dynamic Hero Banner */}
         <HeroBanner />
 
@@ -52,7 +52,7 @@ function DashboardContent() {
         </div>
 
         {/* Support & Newsletter Section */}
-        <SupportNewsletter gridClassName="mt-0 md:mt-12" />
+        <SupportNewsletter className="pt-[40px] pb-[80px]" gridClassName="mt-0" />
 
         {/* Request Analysis Popup */}
         <RequestAnalysis />

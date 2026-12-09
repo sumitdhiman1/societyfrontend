@@ -268,7 +268,7 @@ export default function HeroBanner() {
 
       {/* Dark Navy Hero Background (aligned to Navbar & HomeClient container: max-w-[1536px] lg:pl-[54px] lg:pr-[62px]) */}
       <div className="w-full bg-[#0E1A3A] text-white">
-        <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px] pt-10 lg:pt-[56px] pb-16 lg:pb-[100px] flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-[48px]">
+        <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px] pt-10 lg:pt-[56px] pb-16 lg:pb-[100px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 lg:gap-[48px]">
           {/* Left Column: Hero Copy (Figma: 752px, vertical gap 20px) */}
           <div className="w-full lg:max-w-[752px] flex flex-col gap-[20px]">
             {/* Rating Row (Figma: 92x16 stars gap 3px + 5.0 800 14px + label 500 14px) */}
@@ -391,7 +391,7 @@ export default function HeroBanner() {
       {/* Bottom Overlapping Guarantee Banner (Figma: Guarantee 79px, Risk-free growth 22px Bold #141A2E, text 16px Regular 150% #2A3149) */}
       {(hero.guaranteeTitle || hero.guaranteeText) && (
         <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px] -mt-[39px] relative z-10">
-          <div className="min-h-[79px] bg-white rounded-[10px] border border-[#4B40F5]/40 px-6 sm:px-8 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-7">
+          <div className="min-h-[79px] bg-white rounded-[9px] border-2 border-[#4B47E6] px-[28px] py-[24px] shadow-sm flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-[32px]">
             <span className="text-[18px] sm:text-[22px] font-bold leading-none text-[#141A2E] shrink-0">
               {hero.guaranteeTitle}
             </span>
