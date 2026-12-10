@@ -268,11 +268,11 @@ export default function HeroBanner() {
 
       {/* Dark Navy Hero Background (aligned to Navbar & HomeClient container: max-w-[1536px] lg:pl-[54px] lg:pr-[62px]) */}
       <div className="w-full bg-[#0E1A3A] text-white">
-        <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px] pt-10 lg:pt-[56px] pb-16 lg:pb-[100px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 lg:gap-[48px]">
-          {/* Left Column: Hero Copy (Figma: 752px, vertical gap 20px) */}
-          <div className="w-full lg:max-w-[752px] flex flex-col gap-[20px]">
-            {/* Rating Row (Figma: 92x16 stars gap 3px + 5.0 800 14px + label 500 14px) */}
-            <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="max-w-[1536px] w-full mx-auto px-5 md:px-8 lg:pl-[54px] lg:pr-[62px] pt-[27px] lg:pt-[56px] pb-14 lg:pb-[100px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-7 lg:gap-[48px]">
+          {/* Left Column: Hero Copy (Figma: 752px desktop, 336px mobile) */}
+          <div className="w-full lg:max-w-[752px] flex flex-col gap-[12px] sm:gap-[20px]">
+            {/* Rating Row (Figma mobile: 12px, desktop: 14px) */}
+            <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
               <div className="flex items-center gap-[3px]" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <svg
@@ -285,27 +285,27 @@ export default function HeroBanner() {
                   </svg>
                 ))}
               </div>
-              <p className="text-[14px] leading-none">
+              <p className="text-[12px] sm:text-[14px] leading-none">
                 <span className="font-extrabold text-white">{hero.ratingScore}</span>{" "}
                 <span className="font-medium text-[#D6DAE8]">{hero.ratingLabel}</span>
               </p>
             </div>
 
-            {/* H1 (Figma: Inter 800, 52px, line-height 108%, letter-spacing -1px, #FFFFFF) */}
-            <h1 className="text-[32px] sm:text-[42px] lg:text-[52px] font-extrabold leading-[1.08] tracking-[-1px] text-white">
+            {/* H1 (Figma mobile: 22px ExtraBold lh 28.6px ls -0.55px; desktop: 52px lh 108% ls -1px) */}
+            <h1 className="text-[22px] sm:text-[42px] lg:text-[52px] font-extrabold leading-[1.3] lg:leading-[1.08] tracking-[-0.55px] lg:tracking-[-1px] text-white">
               {hero.title}
             </h1>
 
-            {/* Subtitle (Figma: Inter 400, 19px, line-height 150%, #D6DAE8) */}
-            <p className="text-[16px] sm:text-[18px] lg:text-[19px] font-normal leading-[1.5] text-[#D6DAE8]">
+            {/* Subtitle (Figma mobile: 13px 150%; desktop: 19px 150% #D6DAE8) */}
+            <p className="text-[13px] sm:text-[18px] lg:text-[19px] font-normal leading-[1.5] text-[#D6DAE8]">
               {hero.subtitle}
             </p>
 
-            {/* Analysis Form (Figma: 752px, horizontal gap 10px, Input 371x74 gap 6px, Field h 52px r 8px px 14px, Button h 52px r 8px px 24px #4B47E6) */}
-            <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+            {/* Analysis Form (Figma mobile: h 46px r 5px border #D7D5EA 13px; desktop: h 52px r 8px 16px) */}
+            <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 pt-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px]">
                 <div className="flex flex-col gap-[6px]">
-                  <label className="text-[13px] font-medium leading-none text-[#D6DAE8]">
+                  <label className="hidden sm:block text-[13px] font-medium leading-none text-[#D6DAE8]">
                     {hero.websiteLabel}
                   </label>
                   <input
@@ -315,11 +315,11 @@ export default function HeroBanner() {
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                     placeholder={hero.websitePlaceholder}
-                    className="w-full h-[52px] px-[14px] rounded-[8px] bg-white text-[#0E1A3A] placeholder:text-[#6B7280] text-[16px] leading-none outline-none focus:ring-2 focus:ring-[#4B47E6]"
+                    className="w-full h-[46px] sm:h-[52px] px-[14px] rounded-[5px] sm:rounded-[8px] border border-[#D7D5EA] sm:border-0 bg-white text-[#0E1A3A] placeholder:text-[#757575] sm:placeholder:text-[#6B7280] text-[13px] sm:text-[16px] leading-none outline-none focus:ring-2 focus:ring-[#4B47E6]"
                   />
                 </div>
                 <div className="flex flex-col gap-[6px]">
-                  <label className="text-[13px] font-medium leading-none text-[#D6DAE8]">
+                  <label className="hidden sm:block text-[13px] font-medium leading-none text-[#D6DAE8]">
                     {hero.emailLabel}
                   </label>
                   <input
@@ -329,7 +329,7 @@ export default function HeroBanner() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={hero.emailPlaceholder}
-                    className="w-full h-[52px] px-[14px] rounded-[8px] bg-white text-[#0E1A3A] placeholder:text-[#6B7280] text-[16px] leading-none outline-none focus:ring-2 focus:ring-[#4B47E6]"
+                    className="w-full h-[46px] sm:h-[52px] px-[14px] rounded-[5px] sm:rounded-[8px] border border-[#D7D5EA] sm:border-0 bg-white text-[#0E1A3A] placeholder:text-[#757575] sm:placeholder:text-[#6B7280] text-[13px] sm:text-[16px] leading-none outline-none focus:ring-2 focus:ring-[#4B47E6]"
                   />
                 </div>
               </div>
@@ -338,7 +338,7 @@ export default function HeroBanner() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="h-[52px] px-[24px] rounded-[8px] bg-[#4B47E6] hover:bg-[#3c38d1] text-white font-bold text-[16px] leading-none transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center justify-center"
+                  className="w-full sm:w-auto h-[46px] sm:h-[52px] px-[24px] rounded-[8px] bg-[#4B47E6] hover:bg-[#3c38d1] text-white font-semibold sm:font-bold text-[14px] sm:text-[16px] leading-none transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center justify-center"
                 >
                   {loading ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -349,16 +349,16 @@ export default function HeroBanner() {
               </div>
             </form>
 
-            {/* Trust Notes (Figma: Inter 400, 14px, line-height 100%, #B9BFD3) */}
+            {/* Trust Notes (Figma mobile: 10px lh 16px center #73718B; desktop: 14px lh 100% left #B9BFD3) */}
             {hero.trustNotes && (
-              <p className="text-[14px] font-normal leading-none text-[#B9BFD3]">
+              <p className="text-[10px] sm:text-[14px] font-normal leading-[16px] sm:leading-none text-center sm:text-left text-[#73718B] sm:text-[#B9BFD3] max-w-[295px] sm:max-w-none mx-auto sm:mx-0">
                 {hero.trustNotes}
               </p>
             )}
           </div>
 
-          {/* Right Column: Analysis card (Figma: 400px, radius 9px, padding 28px, gap 14px, #FFFFFF) */}
-          <div className="w-full lg:w-[400px] shrink-0 bg-white rounded-[9px] p-[28px] flex flex-col gap-[14px] text-[#141A2E] shadow-xl">
+          {/* Right Column: Analysis card (Figma mobile: r 7px, 14px items, 12px footer #535B70; desktop: 400px, r 9px, p 28px, gap 14px) */}
+          <div className="w-full lg:w-[400px] shrink-0 bg-white rounded-[7px] sm:rounded-[9px] p-[28px] flex flex-col gap-[14px] text-[#141A2E] shadow-xl">
             <h2 className="text-[12px] font-bold leading-none uppercase tracking-[1.5px] text-[#3F3BD6]">
               {hero.cardTitle}
             </h2>
@@ -367,7 +367,7 @@ export default function HeroBanner() {
               {hero.cardItems.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center gap-2.5 text-[16px] font-normal leading-none text-[#141A2E]"
+                  className="flex items-center gap-2.5 text-[14px] sm:text-[16px] font-normal leading-none text-[#141A2E]"
                 >
                   <svg
                     className="w-4 h-4 text-[#3F3BD6] shrink-0"
@@ -383,7 +383,9 @@ export default function HeroBanner() {
               ))}
             </ul>
 
-            <p className="text-[12.5px] leading-[1.5] text-[#747984]">{hero.cardFooterText}</p>
+            <p className="text-[12px] sm:text-[12.5px] leading-[1.45] sm:leading-[1.5] text-[#535B70] sm:text-[#747984]">
+              {hero.cardFooterText}
+            </p>
           </div>
         </div>
       </div>
