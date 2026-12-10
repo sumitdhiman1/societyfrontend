@@ -89,11 +89,11 @@ export default function ReviewsSection() {
     >
       {/* Header Row */}
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[26px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
+        <h2 className="text-[24px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
           5.0 from 50+ Google reviews
         </h2>
 
-        <div className="flex items-center gap-[8px] shrink-0">
+        <div className="hidden md:flex items-center gap-[8px] shrink-0">
           <button
             type="button"
             onClick={prev}
@@ -132,7 +132,9 @@ export default function ReviewsSection() {
         {visibleCards.map((review, i) => (
           <div
             key={`${index}-${i}`}
-            className="bg-white rounded-[9px] p-[28px] min-h-[217px] flex flex-col justify-between gap-[14px]"
+            className={`bg-white rounded-[9px] p-[28px] min-h-[217px] flex-col justify-between gap-[14px] ${
+              i === 1 ? "hidden md:flex" : i === 2 ? "hidden lg:flex" : "flex"
+            }`}
           >
             <div className="flex flex-col gap-[14px]">
               {/* Rating Stars */}
@@ -161,6 +163,40 @@ export default function ReviewsSection() {
             </p>
           </div>
         ))}
+      </div>
+
+      {/* Mobile Bottom Pagination Arrows */}
+      <div className="flex md:hidden items-center justify-center gap-[10px]">
+        <button
+          type="button"
+          onClick={prev}
+          disabled={!canPrev}
+          aria-label="Previous reviews"
+          className={`w-[32px] h-[32px] rounded-full border flex items-center justify-center transition-colors ${
+            canPrev
+              ? "border-[#141A2E] text-[#141A2E] hover:bg-[#141A2E] hover:text-white cursor-pointer"
+              : "border-[#C5C8D4] text-[#C5C8D4] cursor-not-allowed"
+          }`}
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={next}
+          disabled={!canNext}
+          aria-label="Next reviews"
+          className={`w-[32px] h-[32px] rounded-full border flex items-center justify-center transition-colors ${
+            canNext
+              ? "border-[#141A2E] text-[#141A2E] hover:bg-[#141A2E] hover:text-white cursor-pointer"
+              : "border-[#C5C8D4] text-[#C5C8D4] cursor-not-allowed"
+          }`}
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
       </div>
     </section>
   );

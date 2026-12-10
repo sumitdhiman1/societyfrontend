@@ -101,13 +101,13 @@ export default function ResultsDelivered() {
     >
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <h2 className="text-[28px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
+        <h2 className="text-[24px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
           {data.heading}
         </h2>
         {data.ctaText && (
           <Link
             href={data.ctaLink || "/portfolio"}
-            className="text-[16px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80 shrink-0"
+            className="hidden sm:inline-block text-[16px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80 shrink-0"
           >
             {data.ctaText}
           </Link>
@@ -158,6 +158,18 @@ export default function ResultsDelivered() {
           );
         })}
       </div>
+
+      {/* Mobile Bottom Link (Figma mobile: 14px SemiBold Underline Center) */}
+      {data.ctaText && (
+        <div className="sm:hidden text-center">
+          <Link
+            href={data.ctaLink || "/portfolio"}
+            className="text-[14px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80"
+          >
+            {data.ctaText}
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

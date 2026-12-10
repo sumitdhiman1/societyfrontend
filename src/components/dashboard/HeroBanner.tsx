@@ -390,14 +390,14 @@ export default function HeroBanner() {
         </div>
       </div>
 
-      {/* Bottom Overlapping Guarantee Banner (Figma: Guarantee 79px, Risk-free growth 22px Bold #141A2E, text 16px Regular 150% #2A3149) */}
+      {/* Bottom Overlapping Guarantee Banner (Figma mobile: r 7px, gap 10px, 18px/14px lh 152%; desktop: r 9px, gap 32px, 22px/16px) */}
       {(hero.guaranteeTitle || hero.guaranteeText) && (
-        <div className="max-w-[1536px] w-full mx-auto px-4 md:px-8 lg:pl-[54px] lg:pr-[62px] -mt-[39px] relative z-10">
-          <div className="min-h-[79px] bg-white rounded-[9px] border-2 border-[#4B47E6] px-[28px] py-[24px] shadow-sm flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-[32px]">
+        <div className="max-w-[1536px] w-full mx-auto px-5 md:px-8 lg:pl-[54px] lg:pr-[62px] -mt-[39px] relative z-10">
+          <div className="min-h-[79px] bg-white rounded-[7px] sm:rounded-[9px] border-2 border-[#4B47E6] px-[28px] py-[24px] shadow-sm flex flex-col sm:flex-row sm:items-center gap-[10px] sm:gap-[32px]">
             <span className="text-[18px] sm:text-[22px] font-bold leading-none text-[#141A2E] shrink-0">
               {hero.guaranteeTitle}
             </span>
-            <p className="text-[14px] sm:text-[16px] font-normal leading-[1.5] text-[#2A3149]">
+            <p className="text-[14px] sm:text-[16px] font-normal leading-[1.52] sm:leading-[1.5] text-[#2A3149]">
               {hero.guaranteeText}
             </p>
           </div>

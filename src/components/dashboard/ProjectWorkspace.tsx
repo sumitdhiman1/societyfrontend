@@ -66,16 +66,16 @@ export default function ProjectWorkspace() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-[12px] shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-[12px] shrink-0">
             <Link
               href="/dashboard/new-project"
-              className="h-[48px] px-[24px] rounded-[8px] bg-[#4B47E6] hover:bg-[#3D39D5] text-white text-[14px] sm:text-[15px] font-semibold leading-none inline-flex items-center justify-center transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto h-[48px] px-[24px] rounded-[8px] bg-[#4B47E6] hover:bg-[#3D39D5] text-white text-[16px] font-bold leading-none inline-flex items-center justify-center transition-colors whitespace-nowrap"
             >
               Start a new project
             </Link>
             <Link
               href="/calculator"
-              className="h-[48px] px-[20px] rounded-[8px] border border-[#4B47E6] bg-white hover:bg-[#F5F5FF] text-[#4B47E6] text-[14px] sm:text-[15px] font-semibold leading-none inline-flex items-center justify-center transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto h-[48px] px-[20px] rounded-[8px] border border-[#4B47E6] bg-white hover:bg-[#F5F5FF] text-[#3F3BD6] text-[16px] font-semibold leading-none inline-flex items-center justify-center transition-colors whitespace-nowrap"
             >
               Build your own quote
             </Link>

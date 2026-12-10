@@ -37,12 +37,12 @@ export default function ServiceGrid() {
     >
       {/* Header Row (Figma: Section header - 44px, justify-between) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <h2 className="text-[28px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
+        <h2 className="text-[24px] sm:text-[36px] font-bold leading-none text-[#141A2E] tracking-[0px]">
           Everything online, one team
         </h2>
         <Link
           href="/dashboard/new-project/packages"
-          className="text-[16px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80 shrink-0"
+          className="hidden sm:inline-block text-[16px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80 shrink-0"
         >
           Browse all packages
         </Link>
@@ -81,6 +81,16 @@ export default function ServiceGrid() {
           ))}
         </div>
       )}
+
+      {/* Mobile Bottom Link (Figma mobile: 14px SemiBold Underline Center) */}
+      <div className="sm:hidden text-center">
+        <Link
+          href="/dashboard/new-project/packages"
+          className="text-[14px] font-semibold leading-none text-[#3F3BD6] underline hover:opacity-80"
+        >
+          Browse all packages
+        </Link>
+      </div>
     </section>
   );
 }
