@@ -59,7 +59,7 @@ function BlogContent() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const limit = 10;
+  const limit = 4;
 
   // Sync state if URL query changes
   useEffect(() => {
@@ -78,15 +78,24 @@ function BlogContent() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
+        const extractCategories = (payload: any): BlogCategory[] => {
+          if (Array.isArray(payload)) return payload;
+          if (Array.isArray(payload?.data?.categories)) return payload.data.categories;
+          if (Array.isArray(payload?.categories)) return payload.categories;
+          if (Array.isArray(payload?.data)) return payload.data;
+          if (Array.isArray(payload?.data?.data)) return payload.data.data;
+          return [];
+        };
+
         const res: any = await blogService.getCategories(activeType);
-        let list: BlogCategory[] = [];
-        if (Array.isArray(res)) {
-          list = res;
-        } else if (Array.isArray(res?.data)) {
-          list = res.data;
-        } else if (Array.isArray(res?.data?.data)) {
-          list = res.data.data;
+        let list = extractCategories(res);
+
+        // Fallback to /blog-categories if /active returned empty
+        if (list.length === 0) {
+          const allRes: any = await blogService.getAllCategories(activeType);
+          list = extractCategories(allRes).filter((c: any) => c.isActive !== false);
         }
+
         setCategories(list);
       } catch (err) {
         console.error("Error fetching categories:", err);
@@ -565,33 +574,41 @@ function BlogContent() {
               </div>
             )}
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 sm:gap-3 py-12">
+            {/* Pagination Controls (Figma: Pagination - Padding 10px, Gap 20px, Active 18px ExtraBold #4B40F5) */}
+            {blogs.length > 0 && (
+              <div className="flex items-center justify-center gap-[12px] sm:gap-[20px] py-[40px] px-[10px]">
                 <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  type="button"
+                  onClick={() => {
+                    setPage((p) => Math.max(1, p - 1));
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
                   disabled={page === 1}
-                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  className="w-8 h-8 flex items-center justify-center text-[#747984] hover:text-[#141A2E] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                   aria-label="Previous page"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
 
                 {getPaginationItems(page, totalPages).map((item, idx) =>
                   item === "..." ? (
-                    <span key={`dots-${idx}`} className="text-slate-400 text-sm px-1">
+                    <span key={`dots-${idx}`} className="text-[#747984] text-[16px] sm:text-[18px] leading-none px-1">
                       ...
                     </span>
                   ) : (
                     <button
+                      type="button"
                       key={`page-${item}`}
-                      onClick={() => setPage(Number(item))}
-                      className={`w-8 h-8 text-sm font-semibold rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      onClick={() => {
+                        setPage(Number(item));
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className={`min-w-[36px] sm:min-w-[62px] h-[22px] leading-none flex items-center justify-center transition-colors cursor-pointer ${
                         page === item
-                          ? "text-[#4B40F5] font-bold"
-                          : "text-slate-600 hover:text-[#4B40F5]"
+                          ? "text-[18px] font-extrabold text-[#4B40F5]"
+                          : "text-[16px] sm:text-[18px] font-medium text-[#747984] hover:text-[#4B40F5]"
                       }`}
                     >
                       {item}
@@ -600,17 +617,46 @@ function BlogContent() {
                 )}
 
                 <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  type="button"
+                  onClick={() => {
+                    setPage((p) => Math.min(totalPages, p + 1));
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  disabled={page >= totalPages}
+                  className="w-8 h-8 flex items-center justify-center text-[#747984] hover:text-[#141A2E] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                   aria-label="Next page"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
                   </svg>
                 </button>
               </div>
             )}
+
+            {/* Topic Strip (Figma: Layout / topic-strip - 1420x111, pt 27px, 13px Inter) */}
+            <div className="w-full border-t border-[#DFE1E8] pt-[27px] pb-[24px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="text-[13px] font-normal leading-[20.8px] tracking-[0px]">
+                <p className="text-[#0D1939]">Looking for a little direction?</p>
+                <p className="text-[#747984]">
+                  {activeType === "blog"
+                    ? "Our user guides make your next step a simple one."
+                    : "Explore our latest insights and stories on our blog."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  handleTypeChange(activeType === "blog" ? "user_guide" : "blog");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="text-[13px] font-semibold leading-[20.8px] tracking-[0px] text-[#4B40F5] hover:opacity-80 inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-opacity"
+              >
+                <span>
+                  {activeType === "blog" ? "Explore user guides" : "Explore blog articles"}
+                </span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </>
         )}
       </main>

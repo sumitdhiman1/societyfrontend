@@ -25,6 +25,10 @@ class BlogService {
   async getCategories(type: string = "blog") {
     return this.client.get("/blog-categories/active", { type });
   }
+
+  async getAllCategories(type: string = "blog") {
+    return this.client.get("/blog-categories", { type, limit: 100 });
+  }
 }
 
 export const blogService = new BlogService();
