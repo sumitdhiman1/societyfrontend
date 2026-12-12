@@ -56,6 +56,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
   const [activeSection, setActiveSection] = useState<number>(0);
   const [tocOpen, setTocOpen] = useState(true);
   const [relatedOpen, setRelatedOpen] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -145,10 +146,9 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
   const readMinutes = calculateReadTime(post.content, post.excerpt, post.toc);
   const backHref = isUserGuide ? "/blog?type=user_guide" : "/blog";
   const backLabel = isUserGuide ? "All guides" : "All articles";
-  const heroImage = post.coverImage || post.featuredImage || post.thumbnail;
 
   return (
-    <div className="bg-[#F3F4F6] min-h-screen flex flex-col font-sans w-full max-w-full overflow-x-hidden pb-8 md:pb-12">
+    <div className="bg-[#F3F4F6] min-h-screen flex flex-col font-sans w-full max-w-full overflow-x-hidden">
       {/* Top Bar (Figma: Layout / article-topbar - 1920px x 64px, border-bottom #DFE1E8) */}
       <div className="w-full bg-white border-b border-[#DFE1E8]">
         <div className="w-full max-w-[1420px] mx-auto px-4 sm:px-6 2xl:px-0 h-[64px] flex items-center justify-between gap-4">
@@ -255,7 +255,14 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
                       <li key={idx}>
                         <a
                           href={`#section-${idx}`}
-                          onClick={() => setActiveSection(idx)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setActiveSection(idx);
+                            const el = document.getElementById(`section-${idx}`);
+                            if (el) {
+                              el.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }
+                          }}
                           className={`block px-4 py-1.5 text-[15px] leading-[24px] tracking-[0px] font-normal transition-colors border-l-[2px] ${
                             activeSection === idx
                               ? "bg-[#EBE9FC] text-[#4B40F5] border-[#4B40F5]"
@@ -377,18 +384,6 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
               </div>
             )}
 
-            {/* Cover / Featured Image (shown when no inline content or for blog posts) */}
-            {heroImage && !isUserGuide && (
-              <div className="w-full rounded-[8px] overflow-hidden bg-slate-100 mb-8 shadow-xs">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={heroImage}
-                  alt={post.title}
-                  className="w-full max-h-[460px] object-cover"
-                />
-              </div>
-            )}
-
             {/* Main Rich-Text Content */}
             {post.content && (
               <div
@@ -409,11 +404,11 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
               <div className="space-y-8 border-t border-[#DFE1E8] pt-6">
                 {post.toc.map((item, idx) => (
                   <section key={idx} id={`section-${idx}`} className="scroll-mt-24 space-y-3">
-                    <h2 className="text-[22px] sm:text-[24px] font-bold text-[#34383F] tracking-[-0.4px]">
+                    <h2 className="text-[24px] sm:text-[28px] font-bold leading-[36.4px] tracking-[-0.7px] text-[#34383F]">
                       {item.title}
                     </h2>
                     <div
-                      className="text-[15px] leading-[1.75] text-[#5E6572] max-w-none break-normal
+                      className="text-[15px] leading-[28.5px] text-[#5E6572] max-w-none break-normal
                         [&_h3]:text-[17px] [&_h3]:font-semibold [&_h3]:text-[#34383F] [&_h3]:mt-4 [&_h3]:mb-2
                         [&_p]:mb-3 [&_a]:text-[#4B40F5] [&_a]:underline [&_strong]:text-[#34383F]
                         [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-3 [&_li]:mb-1.5
@@ -442,6 +437,39 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
                 ))}
               </div>
             )}
+
+            {/* Share Row (Figma: Layout / share-row - Found this helpful? Share it. | Copy article link) */}
+            <div className="mt-8 pt-5 border-t border-[#DFE1E8] flex items-center justify-between gap-4">
+              <span className="text-[11px] font-normal leading-[17.6px] tracking-[0px] text-[#747984]">
+                Found this helpful? Share it.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    navigator.clipboard?.writeText(window.location.href);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#DFE1E8] bg-white hover:border-[#4B40F5] text-[11px] font-medium leading-[17.6px] text-[#34383F] transition-colors cursor-pointer shrink-0"
+              >
+                <span>{copied ? "Copied!" : "Copy article link"}</span>
+                <svg
+                  className="w-3.5 h-3.5 text-[#747984]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                  />
+                </svg>
+              </button>
+            </div>
           </article>
 
           {/* Right Sidebar: Get Expert Website Services CTA (Figma: Layout / article-right - 318px = 48px pl + 270px) */}
@@ -478,8 +506,8 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
         </div>
       </main>
 
-      {/* Support & Newsletter Section */}
-      <SupportNewsletter gridClassName="mt-8 md:mt-12" />
+      {/* Support & Newsletter Section (matched to HomeClient) */}
+      <SupportNewsletter className="pt-[40px] pb-[80px]" gridClassName="mt-0" />
     </div>
   );
 }

@@ -661,10 +661,8 @@ function BlogContent() {
         )}
       </main>
 
-      {/* Support & Newsletter Section */}
-      <div className="w-full">
-        <SupportNewsletter noPadding={false} />
-      </div>
+      {/* Support & Newsletter Section (matched to HomeClient) */}
+      <SupportNewsletter className="pt-[40px] pb-[80px]" gridClassName="mt-0" />
     </div>
   );
 }
